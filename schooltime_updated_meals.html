@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090909">
+<title>SchoolTime</title>
+<style>
+:root{color-scheme:dark;--bg:#090909;--panel:#151515;--line:#303030;--muted:#a0a0a0;--white:#f5f5f5}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -10%,#292929 0,#090909 48%);color:var(--white);font:16px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+main{width:min(720px,100%);margin:auto;padding:22px 16px 40px}
+header{display:flex;align-items:center;justify-content:space-between;margin:4px 2px 22px}
+.brand{font-size:20px;font-weight:800;letter-spacing:.12em}.date{color:var(--muted);font-size:13px;text-align:right}
+.panel{background:linear-gradient(145deg,#1b1b1b,#111);border:1px solid var(--line);border-radius:22px;padding:20px;margin:12px 0;box-shadow:0 12px 36px #0008;animation:rise .55s ease both}
+.eyebrow{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.subject{font-size:clamp(25px,7vw,38px);font-weight:800;margin:8px 0 2px;letter-spacing:-.04em}
+.status{color:#c9c9c9;font-size:14px}.timer{font-size:clamp(48px,13vw,72px);font-weight:750;letter-spacing:-.06em;font-variant-numeric:tabular-nums;margin:8px 0 0}
+.progress{height:5px;border-radius:8px;background:#333;overflow:hidden;margin-top:15px}.bar{height:100%;width:0;background:#eee;transition:width .8s linear}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.small{padding:16px}.small strong{display:block;font-size:24px;margin-top:5px;font-variant-numeric:tabular-nums}
+.section-title{font-size:14px;font-weight:750;letter-spacing:.04em;margin:4px 2px 12px}
+.item{display:flex;gap:13px;align-items:center;padding:12px 0;border-bottom:1px solid #292929}.item:last-child{border:0}
+.num{width:28px;height:28px;border:1px solid #555;border-radius:50%;display:grid;place-items:center;color:#bbb;font-size:12px;flex:none}
+.item.active .num{background:#eee;color:#080808;border-color:#eee}.item.active .name{color:#fff;font-weight:750}
+.name{font-weight:600}.time{font-size:12px;color:var(--muted);margin-top:2px}.tag{margin-left:auto;color:#aaa;font-size:11px;text-transform:uppercase;letter-spacing:.08em}
+footer{text-align:center;color:#777;font-size:12px;padding:15px}
+@keyframes rise{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pulse{50%{opacity:.55}}.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#eee;margin-right:8px;animation:pulse 1.5s infinite}
+@media(min-width:560px){.hero{display:grid;grid-template-columns:1fr auto;align-items:end}.timer{margin:0}.panel{padding:24px}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="brand">SCHOOL<span style="color:#888">TIME</span></div><div class="date" id="date">Загрузка…</div></header>
+<section class="panel">
+ <div class="eyebrow"><span class="dot"></span><span id="phase">Проверяем расписание</span></div>
+ <div class="hero"><div><div class="subject" id="subject">Добро пожаловать</div><div class="status" id="detail">Твоё расписание на сегодня</div></div><div><div class="eyebrow" id="timerLabel">До события</div><div class="timer" id="timer">--:--</div></div></div>
+ <div class="progress"><div class="bar" id="bar"></div></div>
+</section>
+<div class="grid">
+ <section class="panel small"><div class="eyebrow">Следующее</div><strong id="next">—</strong><div class="status" id="nextTime">—</div></section>
+ <section class="panel small"><div class="eyebrow">До конца дня</div><strong id="end">—</strong><div class="status" id="endTime">—</div></section>
+</div>
+<section class="panel"><div class="section-title" id="dayTitle">РАСПИСАНИЕ</div><div id="schedule"></div></section>
+<footer>Чёрно-белый режим · Без уведомлений · SchoolTime</footer>
+</main>
+<script>
+const days={
+1:["Разговоры о важном","Русский язык","Математика","Литература","История","Музыка"],
+2:["Русский язык","Английский язык","Математика","География","Литература","ОБЗР","История"],
+3:["Физкультура","Математика","Русский язык","Английский язык","Наглядная геометрия","Русский язык"],
+4:["Биология","Математика","Физкультура","Русский язык","Литература","ИЗО"],
+5:["Математика","Технология","История","Английский язык","Русский язык","Технология"]
+};
+const names=["Воскресенье","Понедельник","Вторник","Среда","Четверг","Пятница","Суббота"];
+const pad=n=>String(n).padStart(2,"0"), fmt=d=>pad(d.getHours())+":"+pad(d.getMinutes());
+function at(day,min){let d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()+day);d.setMinutes(min);return d}
+function build(day){
+ let lessons=days[day]||[];
+ let events=[{name:"Минутка безопасности",start:705,end:720,kind:"safety"}];
+ lessons.forEach((name,i)=>{let start=720+i*45+(i>=4?5:0);events.push({name,start,end:start+35,kind:"lesson",n:i+1});if(i<lessons.length-1)events.push({name:i===1?"Завтрак · перемена":i===3?"Обед · большая перемена":"Перемена",start:start+35,end:start+45+(i===3?5:0),kind:"break"});});
+ if(day===3) events.push({name:"Классный час",start:985,end:1005,kind:"class"});
+ return events;
+}
+function clock(min){return pad(Math.floor(min/60))+":"+pad(min%60)}
+function render(){
+ const now=new Date(),day=now.getDay(),minute=now.getHours()*60+now.getMinutes()+now.getSeconds()/60;
+ document.getElementById("date").textContent=names[day]+", "+now.toLocaleDateString("ru-RU",{day:"numeric",month:"long"});
+ const title=document.getElementById("dayTitle"),schedule=document.getElementById("schedule");
+ if(!days[day]){
+  document.getElementById("phase").textContent=day===6?"Выходной":"Выходной";
+  document.getElementById("subject").textContent="Сегодня отдыхаем";
+  document.getElementById("detail").textContent="Учебное расписание появится в понедельник";
+  document.getElementById("timerLabel").textContent="До понедельника";
+  let next=new Date(now);next.setDate(now.getDate()+(day===0?1:2));next.setHours(11,45,0,0);
+  document.getElementById("timer").textContent=left(next-now);
+  document.getElementById("next").textContent="Минутка безопасности";
+  document.getElementById("nextTime").textContent="11:45 · ближайший учебный день";
+  document.getElementById("end").textContent="—";document.getElementById("endTime").textContent="Хороших выходных!";
+  title.textContent="РАСПИСАНИЕ";schedule.innerHTML='<div class="status">На сегодня уроков нет.</div>';document.getElementById("bar").style.width="0%";return;
+ }
+ const events=build(day), first=events[0],last=events[events.length-1];
+ let current=events.find(e=>minute>=e.start&&minute<e.end),next=events.find(e=>e.start>minute);
+ let phase,subject,detail,label,target,progress=0;
+ if(current){
+  phase=current.kind==="lesson"?"Идёт урок":current.kind==="break"?"Перемена":current.kind==="class"?"Классный час":"Минутка безопасности";
+  subject=current.name;detail=current.kind==="lesson"?"Урок №"+current.n+" · "+clock(current.start)+"–"+clock(current.end):clock(current.start)+"–"+clock(current.end);
+  label="Осталось";target=current.end;progress=(minute-current.start)/(current.end-current.start)*100;
+ }else if(next){
+  phase=minute<first.start?"До начала учебного дня":"Следующее событие";
+  subject=next.name;detail=next.kind==="lesson"?"Урок №"+next.n+" · начало в "+clock(next.start):"Начало в "+clock(next.start);
+  label="Начнётся через";target=next.start;
+ }else{
+  phase="Учебный день окончен";subject="Можно отдыхать";detail="Все уроки на сегодня закончились";label="До завтра";target=1440;
+ }
+ const remaining=Math.max(0,Math.ceil((target-minute)*60));
+ document.getElementById("phase").textContent=phase;document.getElementById("subject").textContent=subject;
+ document.getElementById("detail").textContent=detail;document.getElementById("timerLabel").textContent=label;
+ document.getElementById("timer").textContent=left(remaining*1000);document.getElementById("bar").style.width=progress+"%";
+ document.getElementById("next").textContent=next?next.name:(current?"Дальше":"Завершено");
+ document.getElementById("nextTime").textContent=next?clock(next.start):"На сегодня всё";
+ document.getElementById("end").textContent=minute<last.end?left(Math.max(0,(last.end-minute)*60000)):"Готово";
+ document.getElementById("endTime").textContent=minute<last.end?"До конца учебного дня": "Уроки закончились";
+ title.textContent="ПЛАН НА "+names[day].toUpperCase();
+ schedule.innerHTML=events.map(e=>{let active=e===current;return `<div class="item ${active?"active":""}"><div class="num">${e.kind==="lesson"?e.n:e.kind==="safety"?"•":"—"}</div><div><div class="name">${e.name}</div><div class="time">${clock(e.start)}–${clock(e.end)}</div></div><div class="tag">${active?"Сейчас":e.kind==="lesson"?"Урок":e.kind==="safety"?"Старт":e.kind==="class"?"Классный час":"Пауза"}</div></div>`}).join("");
+}
+function left(ms){let s=Math.max(0,Math.floor(ms/1000)),h=Math.floor(s/3600),m=Math.floor(s%3600/60),sec=s%60;return h?pad(h)+":"+pad(m)+":"+pad(sec):pad(m)+":"+pad(sec)}
+render();setInterval(render,1000);
+</script>
+</body></html>
