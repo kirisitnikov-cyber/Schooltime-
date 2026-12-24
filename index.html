@@ -41,7 +41,7 @@ footer{text-align:center;color:#777;font-size:12px;padding:15px}
  <section class="panel small"><div class="eyebrow">До конца дня</div><strong id="end">—</strong><div class="status" id="endTime">—</div></section>
 </div>
 <section class="panel"><div class="schedule-heading"><div class="section-title" id="dayTitle">РАСПИСАНИЕ</div><button class="all-days-button" id="allDaysButton" type="button" aria-expanded="false" aria-controls="weekOverview">Посмотреть расписание<br>на все дни недели</button></div><div class="week-overview" id="weekOverview" hidden><div class="week-columns" id="weekColumns"></div></div><div id="schedule"></div></section>
-<footer>Чёрно-белый режим · Диана и Ксюша лох · SchoolTime</footer>
+<footer>Чёрно-белый режим · Без уведомлений  · SchoolTime</footer>
 </main>
 <script>
 const days={
@@ -101,7 +101,7 @@ function render(){
  if(current){
   phase=current.kind==="lesson"?"Идёт урок":current.kind==="break"?"Перемена":current.kind==="class"?"Классный час":current.kind==="cadet"?"Кадетская подготовка":"Минутка безопасности";
   subject=current.name;detail=current.kind==="lesson"?"Урок №"+current.n+" · "+clock(current.start)+"–"+clock(current.end):clock(current.start)+"–"+clock(current.end);
-  label="Бллл какие вы все таки лохушки";target=current.end;progress=(minute-current.start)/(current.end-current.start)*100;
+  label="Осталось";target=current.end;progress=(minute-current.start)/(current.end-current.start)*100;
  }else if(next){
   phase=minute<first.start?"До начала учебного дня":"Следующее событие";
   subject=next.name;detail=next.kind==="lesson"?"Урок №"+next.n+" · начало в "+clock(next.start):"Начало в "+clock(next.start);
