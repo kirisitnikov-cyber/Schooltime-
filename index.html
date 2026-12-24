@@ -48,7 +48,7 @@ const days={
 1:["Разговоры о важном","Русский язык","Математика","Литература","История","Музыка"],
 2:["Русский язык","Английский язык","Математика","География","Литература","ОБЗР","История"],
 3:["Физкультура","Математика","Русский язык","Английский язык","Наглядная геометрия","Русский язык"],
-4:["Биология","Математика","Капец вы лохи кнш","Русский язык","Литература","ИЗО"],
+4:["Биология","Математика","Физкультура","Русский язык","Литература","ИЗО"],
 5:["Математика","Технология","История","Английский язык","Русский язык","Технология"]
 };
 const names=["Воскресенье","Понедельник","Вторник","Среда","Четверг","Пятница","Суббота"];
@@ -101,7 +101,7 @@ function render(){
  if(current){
   phase=current.kind==="lesson"?"Идёт урок":current.kind==="break"?"Перемена":current.kind==="class"?"Классный час":current.kind==="cadet"?"Кадетская подготовка":"Минутка безопасности";
   subject=current.name;detail=current.kind==="lesson"?"Урок №"+current.n+" · "+clock(current.start)+"–"+clock(current.end):clock(current.start)+"–"+clock(current.end);
-  label="Осталось";target=current.end;progress=(minute-current.start)/(current.end-current.start)*100;
+  label="Бллл какие вы все таки лохушки";target=current.end;progress=(minute-current.start)/(current.end-current.start)*100;
  }else if(next){
   phase=minute<first.start?"До начала учебного дня":"Следующее событие";
   subject=next.name;detail=next.kind==="lesson"?"Урок №"+next.n+" · начало в "+clock(next.start):"Начало в "+clock(next.start);
